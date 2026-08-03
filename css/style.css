@@ -634,3 +634,36 @@ textarea {
   border: 1px dashed var(--line);
   border-radius: 16px;
 }
+.day-detail-item {
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.day-detail-content {
+  min-width: 0;
+}
+
+.day-entry-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.small-action-button {
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  .day-detail-item {
+    grid-template-columns: 42px 1fr;
+  }
+
+  .day-entry-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}

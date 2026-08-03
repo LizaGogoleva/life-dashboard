@@ -259,6 +259,205 @@ function openDay(dateString) {
 }
 
 function dayEntryHtml(entry) {
+  let icon = "📝";
+  let title = "";
+  let details = "";
+
+  if (entry.type === "fitness") {
+    const activity = entry.activity || "Workout";
+
+    icon =
+      activity === "Run" ? "🏃" :
+      activity === "Gym" ? "🏋️" :
+      activity === "Walk" ? "🚶" :
+      activity === "Hike" ? "🥾" :
+      activity === "Cycling" ? "🚴" :
+      "💪";
+
+    title = activity;
+
+    details = [
+      entry.duration ? `${esc(entry.duration)} minutes` : "",
+      entry.distance ? `${esc(entry.distance)} km` : ""
+    ].filter(Boolean).join(" · ");
+  }
+
+  if (entry.type === "reading") {
+    icon = "📚";
+    title = entry.book || "Reading";
+
+    details = [
+      entry.pages ? `${esc(entry.pages)} pages` : "",
+      entry.minutes ? `${esc(entry.minutes)} minutes` : ""
+    ].filter(Boolean).join(" · ");
+  }
+
+  if (entry.type === "italian") {
+    icon = "🇮🇹";
+    title = entry.practice || "Italian";
+
+    details = [
+      entry.minutes ? `${esc(entry.minutes)} minutes` : "",
+      entry.words ? `${esc(entry.words)} new words` : ""
+    ].filter(Boolean).join(" · ");
+  }
+
+  return `
+    <div class="day-detail-item">
+      <div class="day-detail-icon">${icon}</div>
+
+      <div class="day-detail-content">
+        <strong>${esc(title)}</strong>
+
+        ${details ? `<div class="meta">${details}</div>` : ""}
+
+        ${entry.notes ? `<div class="note">${esc(entry.notes)}</div>` : ""}
+      </div>
+
+      <div class="day-entry-actions">
+        <button
+          class="alt small-action-button"
+          onclick="editDayEntry('${entry.id}')"
+        >
+          Edit
+        </button>
+
+        <button
+          class="danger small-action-button"
+          onclick="deleteDayEntry('${entry.id}', '${entry.date}')"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  `;
+}
+function editDayEntry(entryId) {
+  const entry = state.entries.find(item => item.id === entryId);
+
+  if (!entry) return;
+
+  if (entry.type === "fitness") {
+    const activity = prompt(
+      "Activity:",
+      entry.activity || "Workout"
+    );
+
+    if (activity === null) return;
+
+    const duration = prompt(
+      "Duration in minutes:",
+      entry.duration || ""
+    );
+
+    if (duration === null) return;
+
+    const distance = prompt(
+      "Distance in kilometres:",
+      entry.distance || ""
+    );
+
+    if (distance === null) return;
+
+    const notes = prompt(
+      "Notes:",
+      entry.notes || ""
+    );
+
+    if (notes === null) return;
+
+    entry.activity = activity.trim() || "Workout";
+    entry.duration = duration.trim();
+    entry.distance = distance.trim();
+    entry.notes = notes.trim();
+  }
+
+  if (entry.type === "reading") {
+    const book = prompt(
+      "Book title:",
+      entry.book || ""
+    );
+
+    if (book === null) return;
+
+    const pages = prompt(
+      "Pages read:",
+      entry.pages || ""
+    );
+
+    if (pages === null) return;
+
+    const minutes = prompt(
+      "Minutes read:",
+      entry.minutes || ""
+    );
+
+    if (minutes === null) return;
+
+    const notes = prompt(
+      "Notes:",
+      entry.notes || ""
+    );
+
+    if (notes === null) return;
+
+    entry.book = book.trim();
+    entry.pages = pages.trim();
+    entry.minutes = minutes.trim();
+    entry.notes = notes.trim();
+  }
+
+  if (entry.type === "italian") {
+    const practice = prompt(
+      "Practice type:",
+      entry.practice || "Italian"
+    );
+
+    if (practice === null) return;
+
+    const minutes = prompt(
+      "Minutes studied:",
+      entry.minutes || ""
+    );
+
+    if (minutes === null) return;
+
+    const words = prompt(
+      "New words:",
+      entry.words || ""
+    );
+
+    if (words === null) return;
+
+    const notes = prompt(
+      "Notes:",
+      entry.notes || ""
+    );
+
+    if (notes === null) return;
+
+    entry.practice = practice.trim() || "Italian";
+    entry.minutes = minutes.trim();
+    entry.words = words.trim();
+    entry.notes = notes.trim();
+  }
+
+  save();
+  openDay(entry.date);
+}
+
+function deleteDayEntry(entryId, dateString) {
+  const confirmed = confirm("Delete this entry?");
+
+  if (!confirmed) return;
+
+  state.entries = state.entries.filter(
+    entry => entry.id !== entryId
+  );
+
+  save();
+  openDay(dateString);
+}
   if (entry.type === "fitness") {
     const activity = entry.activity || "Workout";
 
