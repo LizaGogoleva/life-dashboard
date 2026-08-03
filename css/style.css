@@ -558,3 +558,79 @@ textarea {
   border: 1px dashed var(--line);
   border-radius: 16px;
 }
+.calendar-day:not(.empty) {
+  cursor: pointer;
+}
+
+.day-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(49, 39, 43, 0.35);
+  backdrop-filter: blur(5px);
+}
+
+.day-modal {
+  width: min(620px, 100%);
+  max-height: 85vh;
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fffaf7;
+  box-shadow: 0 30px 80px rgba(70, 44, 55, 0.24);
+}
+
+.day-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.day-modal-header h2 {
+  margin-top: 3px;
+  margin-bottom: 0;
+}
+
+.day-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.day-detail-item {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.day-detail-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--pink-soft);
+  font-size: 21px;
+}
+
+.day-modal-actions {
+  margin-top: 18px;
+}
+
+.empty-day {
+  padding: 30px 15px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+}
