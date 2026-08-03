@@ -333,312 +333,63 @@ function dayEntryHtml(entry) {
   `;
 }
 function editDayEntry(entryId) {
-  const entry = state.entries.find(item => item.id === entryId);
+  const entry = state.entries.find(entry => entry.id === entryId);
 
   if (!entry) return;
 
-  let fields = "";
-
-  if (entry.type === "fitness") {
-    fields = `
-      <div>
-        <label>Activity</label>
-        <select id="editActivity">
-          ${["Run", "Gym", "Walk", "Hike", "Cycling", "Other"]
-            .map(activity => `
-              <option
-                value="${activity}"
-                ${entry.activity === activity ? "selected" : ""}
-              >
-                ${activity}
-              </option>
-            `)
-            .join("")}
-        </select>
-      </div>
-
-      <div>
-        <label>Duration, minutes</label>
-        <input
-          id="editDuration"
-          type="number"
-          min="0"
-          value="${esc(entry.duration || "")}"
-        >
-      </div>
-
-      <div>
-        <label>Distance, km</label>
-        <input
-          id="editDistance"
-          type="number"
-          min="0"
-          step="0.1"
-          value="${esc(entry.distance || "")}"
-        >
-      </div>
-    `;
-  }
-
-  if (entry.type === "reading") {
-    fields = `
-      <div class="full">
-        <label>Book</label>
-        <input
-          id="editBook"
-          value="${esc(entry.book || "")}"
-        >
-      </div>
-
-      <div>
-        <label>Pages</label>
-        <input
-          id="editPages"
-          type="number"
-          min="0"
-          value="${esc(entry.pages || "")}"
-        >
-      </div>
-
-      <div>
-        <label>Minutes</label>
-        <input
-          id="editMinutes"
-          type="number"
-          min="0"
-          value="${esc(entry.minutes || "")}"
-        >
-      </div>
-    `;
-  }
-
-  if (entry.type === "italian") {
-    fields = `
-      <div>
-        <label>Practice type</label>
-        <select id="editPractice">
-          ${["Vocabulary", "Grammar", "Listening", "Speaking", "Reading", "Mixed"]
-            .map(practice => `
-              <option
-                value="${practice}"
-                ${entry.practice === practice ? "selected" : ""}
-              >
-                ${practice}
-              </option>
-            `)
-            .join("")}
-        </select>
-      </div>
-
-      <div>
-        <label>Minutes</label>
-        <input
-          id="editMinutes"
-          type="number"
-          min="0"
-          value="${esc(entry.minutes || "")}"
-        >
-      </div>
-
-      <div>
-        <label>New words</label>
-        <input
-          id="editWords"
-          type="number"
-          min="0"
-          value="${esc(entry.words || "")}"
-        >
-      </div>
-    `;
-  }
-
   document.getElementById("editorModal").innerHTML = `
-    <div class="editor-backdrop" onclick="closeEditor(event)">
-      <div class="editor-panel" onclick="event.stopPropagation()">
-        <div class="editor-header">
+    <div class="day-modal-backdrop" onclick="closeEditor(event)">
+      <div class="day-modal" onclick="event.stopPropagation()">
+        <div class="day-modal-header">
           <div>
             <div class="small">Edit entry</div>
-            <h2>${editorTitle(entry)}</h2>
+            <h2>${esc(entry.type || "Entry")}</h2>
           </div>
 
           <button class="alt" onclick="closeEditor()">✕</button>
         </div>
 
-        <div class="form">
-          ${fields}
-
-          <div class="full">
-            <label>Notes</label>
-            <textarea id="editNotes">${esc(entry.notes || "")}</textarea>
+        <div class="day-detail-list">
+          <div class="card">
+            <div class="form">
+              <div>
+                <label>Date</label>
+                <input id="editDate" type="date" value="${esc(entry.date || iso())}">
+              </div>
+              <div class="full">
+                <label>Notes</label>
+                <textarea id="editNotes">${esc(entry.notes || "")}</textarea>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="editor-actions">
+        <div class="actions day-modal-actions">
+          <button onclick="saveEditedEntry('${entry.id}')">Save</button>
           <button class="alt" onclick="closeEditor()">Cancel</button>
-
-          <button onclick="saveEditedEntry('${entry.id}')">
-            Save changes
-          </button>
         </div>
       </div>
     </div>
   `;
 }
 
-function editorTitle(entry) {
-  if (entry.type === "fitness") return entry.activity || "Workout";
-  if (entry.type === "reading") return entry.book || "Reading";
-  if (entry.type === "italian") return entry.practice || "Italian";
-
-  return "Entry";
-}
-
-function closeEditor(event) {
-  if (event && event.target !== event.currentTarget) return;
-
-  document.getElementById("editorModal").innerHTML = "";
-}
-
 function saveEditedEntry(entryId) {
-  const entry = state.entries.find(item => item.id === entryId);
+  const entry = state.entries.find(entry => entry.id === entryId);
 
   if (!entry) return;
 
-  if (entry.type === "fitness") {
-    entry.activity = document.getElementById("editActivity").value;
-    entry.duration = document.getElementById("editDuration").value;
-    entry.distance = document.getElementById("editDistance").value;
-  }
-
-  if (entry.type === "reading") {
-    entry.book = document.getElementById("editBook").value.trim();
-    entry.pages = document.getElementById("editPages").value;
-    entry.minutes = document.getElementById("editMinutes").value;
-  }
-
-  if (entry.type === "italian") {
-    entry.practice = document.getElementById("editPractice").value;
-    entry.minutes = document.getElementById("editMinutes").value;
-    entry.words = document.getElementById("editWords").value;
-  }
-
-  entry.notes = document.getElementById("editNotes").value.trim();
+  entry.date = val("editDate") || entry.date || iso();
+  entry.notes = val("editNotes");
 
   save();
   closeEditor();
   openDay(entry.date);
 }
-  const entry = state.entries.find(item => item.id === entryId);
 
-  if (!entry) return;
-
-  if (entry.type === "fitness") {
-    const activity = prompt(
-      "Activity:",
-      entry.activity || "Workout"
-    );
-
-    if (activity === null) return;
-
-    const duration = prompt(
-      "Duration in minutes:",
-      entry.duration || ""
-    );
-
-    if (duration === null) return;
-
-    const distance = prompt(
-      "Distance in kilometres:",
-      entry.distance || ""
-    );
-
-    if (distance === null) return;
-
-    const notes = prompt(
-      "Notes:",
-      entry.notes || ""
-    );
-
-    if (notes === null) return;
-
-    entry.activity = activity.trim() || "Workout";
-    entry.duration = duration.trim();
-    entry.distance = distance.trim();
-    entry.notes = notes.trim();
-  }
-
-  if (entry.type === "reading") {
-    const book = prompt(
-      "Book title:",
-      entry.book || ""
-    );
-
-    if (book === null) return;
-
-    const pages = prompt(
-      "Pages read:",
-      entry.pages || ""
-    );
-
-    if (pages === null) return;
-
-    const minutes = prompt(
-      "Minutes read:",
-      entry.minutes || ""
-    );
-
-    if (minutes === null) return;
-
-    const notes = prompt(
-      "Notes:",
-      entry.notes || ""
-    );
-
-    if (notes === null) return;
-
-    entry.book = book.trim();
-    entry.pages = pages.trim();
-    entry.minutes = minutes.trim();
-    entry.notes = notes.trim();
-  }
-
-  if (entry.type === "italian") {
-    const practice = prompt(
-      "Practice type:",
-      entry.practice || "Italian"
-    );
-
-    if (practice === null) return;
-
-    const minutes = prompt(
-      "Minutes studied:",
-      entry.minutes || ""
-    );
-
-    if (minutes === null) return;
-
-    const words = prompt(
-      "New words:",
-      entry.words || ""
-    );
-
-    if (words === null) return;
-
-    const notes = prompt(
-      "Notes:",
-      entry.notes || ""
-    );
-
-    if (notes === null) return;
-
-    entry.practice = practice.trim() || "Italian";
-    entry.minutes = minutes.trim();
-    entry.words = words.trim();
-    entry.notes = notes.trim();
-  }
-
-  save();
-  openDay(entry.date);
+function closeEditor(event) {
+  if (event && event.target !== event.currentTarget) return;
+  document.getElementById("editorModal").innerHTML = "";
+}
 
 function deleteDayEntry(entryId, dateString) {
   const confirmed = confirm("Delete this entry?");
