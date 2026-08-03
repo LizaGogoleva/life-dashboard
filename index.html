@@ -4,29 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Life Dashboard</title>
-<style>
-:root{--bg:#f8eef2;--card:#fffaf3;--text:#2f2b26;--muted:#7b746b;--line:#ddd4c8;--green:#6f8065;--red:#a4574e}
-*{box-sizing:border-box}body{margin:0;font:15px Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,#fdf7f9,#f8eaf0););color:var(--text)}
-.app{max-width:1100px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
-h1{margin:0;font-size:38px}h2{margin-top:0}.sub,.small{color:var(--muted)}
-.tabs,.toolbar,.actions{display:flex;gap:8px;flex-wrap:wrap}.tabs{margin:20px 0}
-button{border:0;border-radius:11px;padding:10px 14px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}
-button.alt{background:transparent;color:var(--text);border:1px solid var(--line)}button.danger{background:transparent;color:var(--red);border:1px solid #d8b1aa}
-.tab{background:transparent;color:var(--muted);border:1px solid var(--line)}.tab.active{background:var(--text);color:#fff}
-.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:1.05fr .95fr}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 28px rgba(50,40,30,.07)}
-.stat .small{font-size:13px}.stat b{font-size:28px;display:block;margin-top:6px}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
-label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit}
-textarea{min-height:90px;resize:vertical}.history{display:flex;flex-direction:column;gap:9px;max-height:520px;overflow:auto}
-.entry{display:grid;grid-template-columns:1fr auto;gap:10px;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fffdf9}
-.meta{color:var(--muted);font-size:13px;margin-top:3px}.note{margin-top:7px}.row{padding:10px 0;border-bottom:1px solid var(--line)}
-.progress{height:9px;background:#e9e1d8;border-radius:99px;overflow:hidden;margin-top:5px}.progress div{height:100%;background:var(--green)}
-.badge{display:inline-block;padding:3px 8px;border-radius:99px;background:#e2eadf;font-size:12px}.overdue{background:#f0d8d4;color:#7b332c}.done{opacity:.55;text-decoration:line-through}
-.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:5px}.day{aspect-ratio:1;border-radius:5px;background:#e8e0d6}.l1{background:#ccd8c5}.l2{background:#9eb293}.l3{background:#718565}.l4{background:#45553f}
-@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
-@media(max-width:520px){.app{padding:14px}header{flex-direction:column}.form{grid-template-columns:1fr}.full{grid-column:auto}h1{font-size:31px}}
-</style>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="app">
