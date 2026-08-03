@@ -70,7 +70,11 @@ function renderCalendar() {
     const isToday = dateString === iso();
 
     daysHtml += `
-      <div class="calendar-day ${isToday ? "today" : ""}">
+      <div
+  class="calendar-day ${isToday ? "today" : ""}"
+  onclick="openDay('${dateString}')"
+  title="Open this day"
+>
         <div class="calendar-date">${day}</div>
         <div class="calendar-icons">
           ${icons.join("")}
@@ -179,6 +183,189 @@ function goToCurrentMonth() {
   calendarDate = new Date();
   renderCalendar();
 }
+function openDay(dateString) {
+  const dailyEntries = state.entries
+    .filter(entry => entry.date === dateString)
+    .sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+
+  const completedChores = state.chores.filter(chore => {
+    return (
+      chore.done &&
+      chore.completedAt &&
+      chore.completedAt.slice(0, 10) === dateString
+    );
+  });
+
+  const dateTitle = new Date(dateString + "T12:00:00")
+    .toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
+  const items = [
+    ...dailyEntries.map(dayEntryHtml),
+    ...completedChores.map(chore => `
+      <div class="day-detail-item">
+        <div class="day-detail-icon">🔧</div>
+
+        <div>
+          <strong>${esc(chore.task)}</strong>
+          <div class="meta">Completed chore · ${esc(chore.area || "Other")}</div>
+        </div>
+      </div>
+    `)
+  ];
+
+  document.getElementById("dayModal").innerHTML = `
+    <div class="day-modal-backdrop" onclick="closeDay(event)">
+      <div class="day-modal" onclick="event.stopPropagation()">
+        <div class="day-modal-header">
+          <div>
+            <div class="small">Daily timeline</div>
+            <h2>${dateTitle}</h2>
+          </div>
+
+          <button class="alt" onclick="closeDay()">✕</button>
+        </div>
+
+        <div class="day-detail-list">
+          ${
+            items.length
+              ? items.join("")
+              : `<div class="empty-day">
+                   Nothing has been recorded for this day yet.
+                 </div>`
+          }
+        </div>
+
+        <div class="actions day-modal-actions">
+          <button onclick="addFromCalendar('${dateString}', 'fitness')">
+            Add workout
+          </button>
+
+          <button class="alt" onclick="addFromCalendar('${dateString}', 'reading')">
+            Add reading
+          </button>
+
+          <button class="alt" onclick="addFromCalendar('${dateString}', 'italian')">
+            Add Italian
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function dayEntryHtml(entry) {
+  if (entry.type === "fitness") {
+    const activity = entry.activity || "Workout";
+
+    const icon =
+      activity === "Run" ? "🏃" :
+      activity === "Gym" ? "🏋️" :
+      activity === "Walk" ? "🚶" :
+      activity === "Hike" ? "🥾" :
+      activity === "Cycling" ? "🚴" :
+      "💪";
+
+    return `
+      <div class="day-detail-item">
+        <div class="day-detail-icon">${icon}</div>
+
+        <div>
+          <strong>${esc(activity)}</strong>
+
+          <div class="meta">
+            ${entry.duration ? `${esc(entry.duration)} minutes` : ""}
+            ${
+              entry.duration && entry.distance
+                ? " · "
+                : ""
+            }
+            ${entry.distance ? `${esc(entry.distance)} km` : ""}
+          </div>
+
+          ${entry.notes ? `<div class="note">${esc(entry.notes)}</div>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  if (entry.type === "reading") {
+    return `
+      <div class="day-detail-item">
+        <div class="day-detail-icon">📚</div>
+
+        <div>
+          <strong>${esc(entry.book || "Reading")}</strong>
+
+          <div class="meta">
+            ${entry.pages ? `${esc(entry.pages)} pages` : ""}
+            ${
+              entry.pages && entry.minutes
+                ? " · "
+                : ""
+            }
+            ${entry.minutes ? `${esc(entry.minutes)} minutes` : ""}
+          </div>
+
+          ${entry.notes ? `<div class="note">${esc(entry.notes)}</div>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  if (entry.type === "italian") {
+    return `
+      <div class="day-detail-item">
+        <div class="day-detail-icon">🇮🇹</div>
+
+        <div>
+          <strong>${esc(entry.practice || "Italian")}</strong>
+
+          <div class="meta">
+            ${entry.minutes ? `${esc(entry.minutes)} minutes` : ""}
+            ${
+              entry.minutes && entry.words
+                ? " · "
+                : ""
+            }
+            ${entry.words ? `${esc(entry.words)} new words` : ""}
+          </div>
+
+          ${entry.notes ? `<div class="note">${esc(entry.notes)}</div>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  return "";
+}
+
+function closeDay(event) {
+  if (event && event.target !== event.currentTarget) return;
+  document.getElementById("dayModal").innerHTML = "";
+}
+
+function addFromCalendar(dateString, type) {
+  closeDay();
+
+  view = type;
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.classList.toggle("active", tab.dataset.view === type);
+  });
+
+  render();
+
+  const dateInput = document.getElementById("date");
+
+  if (dateInput) {
+    dateInput.value = dateString;
+  }
+}
 function dashboard(){
 let open=state.chores.filter(c=>!c.done).length;
 content.innerHTML=`<section class="grid stats">${stat("Logged today",state.entries.filter(e=>e.date===iso()).length)}${stat("Open chores",open)}${stat("Best streak",Math.max(0,...["fitness","reading","italian"].map(longest))+" days")}${stat("Active days",new Set(state.entries.map(e=>e.date)).size)}</section><br>
@@ -215,4 +402,5 @@ function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"ap
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);state={...fresh(),...x};save();render();alert("Backup imported.")}catch(err){alert("Invalid backup file.")}};r.readAsText(f);e.target.value=""}
 render();
 </script>
+<div id="dayModal"></div>
 </body></html>
