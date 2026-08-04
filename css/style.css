@@ -1,7 +1,7 @@
 :root {
   --bg-start: #fff8fa;
   --bg-end: #f7e8ef;
-  --card: rgba(255, 252, 249, 0.9);
+ --card: rgba(255,255,255,0.88);
   --card-solid: #fffaf6;
   --text: #352d31;
   --muted: #84777d;
@@ -12,7 +12,7 @@
   --pink: #d99aaa;
   --pink-soft: #f6dfe6;
   --red: #a85c55;
-  --shadow: 0 18px 45px rgba(88, 57, 70, 0.09);
+--shadow: 0 20px 60px rgba(60,40,50,.18);
 }
 
 * {
@@ -24,9 +24,17 @@ body {
   min-height: 100vh;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   color: var(--text);
-  background:
-    radial-gradient(circle at top left, rgba(255,255,255,0.9), transparent 35%),
-    linear-gradient(180deg, var(--bg-start), var(--bg-end));
+  background:   
+   linear-gradient(
+        rgba(255,250,252,0.78),
+        rgba(255,248,251,0.78)
+    ),
+    url("../assets/backgrounds/flowers_summer.jpg");
+
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+background-attachment: fixed;
 }
 
 body::before {
