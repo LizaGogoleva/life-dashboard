@@ -10,10 +10,7 @@
 <div class="app">
 <header><div><h1>My Life Dashboard</h1><div class="sub">Progress, habits and little things that need doing.</div></div>
 <div class="toolbar"><button class="alt" onclick="exportData()">Export backup</button><button class="alt" onclick="importFile.click()">Import backup</button><input hidden id="importFile" type="file" accept=".json" onchange="importData(event)"></div></header>
-<div class="tabs">
-  <button class="tab active" data-view="dashboard">Overview</button>
-  <button class="tab" data-view="calendar">Calendar</button>
-</div>
+<main id="content"></main>
 <main id="content"></main></div>
 <script>
 const KEY="lifeDashboardV1";let state=load(),view="dashboard";
@@ -33,12 +30,9 @@ function week(t){return new Set(es(t).filter(e=>new Date(e.date+"T12:00:00")>=we
 function total(t){let a=es(t);return t==="fitness"?a.reduce((s,e)=>s+(+e.duration||0),0)+" min":t==="reading"?a.reduce((s,e)=>s+(+e.pages||0),0)+" pages":a.reduce((s,e)=>s+(+e.minutes||0),0)+" min"}
 function stat(l,v){return`<div class="card stat"><span class="small">${l}</span><b>${v}</b></div>`}
 function render() {
-  if (view === "dashboard") dashboard();
-  else if (view === "calendar") renderCalendar();
-  else if (view === "chores") renderChores();
-  else tracker(view);
+  renderHome();
 }
-function renderCalendar() {
+function calendarHtml() {
   const year = calendarDate.getFullYear();
   const month = calendarDate.getMonth();
 
@@ -85,7 +79,7 @@ function renderCalendar() {
     `;
   }
 
-  content.innerHTML = `
+return `
     <section class="card">
       <div class="calendar-header">
         <button class="alt" onclick="changeCalendarMonth(-1)">←</button>
@@ -114,7 +108,55 @@ function renderCalendar() {
     </section>
   `;
 }
+function renderHome() {
+  const currentMonth = calendarDate.getMonth();
+  const currentYear = calendarDate.getFullYear();
 
+  const monthEntries = state.entries.filter(entry => {
+    const date = new Date(entry.date + "T12:00:00");
+
+    return (
+      date.getMonth() === currentMonth &&
+      date.getFullYear() === currentYear
+    );
+  });
+
+  const monthlyRuns = monthEntries.filter(entry =>
+    entry.type === "fitness" &&
+    (entry.activity || "").toLowerCase() === "run"
+  );
+
+  const monthlyRunDistance = monthlyRuns.reduce(
+    (total, entry) => total + (+entry.distance || 0),
+    0
+  );
+
+  const monthlyGymSessions = monthEntries.filter(entry =>
+    entry.type === "fitness" &&
+    (entry.activity || "").toLowerCase() === "gym"
+  ).length;
+
+  const monthlyActiveDays = new Set(
+    monthEntries.map(entry => entry.date)
+  ).size;
+
+  const openChores = state.chores.filter(
+    chore => !chore.done
+  ).length;
+
+  content.innerHTML = `
+    <section class="grid stats">
+      ${stat("Run this month", monthlyRunDistance.toFixed(1) + " km")}
+      ${stat("Gym sessions", monthlyGymSessions)}
+      ${stat("Active days", monthlyActiveDays)}
+      ${stat("Open chores", openChores)}
+    </section>
+
+    <div style="height: 18px"></div>
+
+    ${calendarHtml()}
+  `;
+}
 function calendarIconsForDate(dateString) {
   const icons = [];
 
@@ -178,12 +220,12 @@ function changeCalendarMonth(amount) {
     1
   );
 
-  renderCalendar();
+renderHome();
 }
 
 function goToCurrentMonth() {
   calendarDate = new Date();
-  renderCalendar();
+  renderHome();
 }
 function openDay(dateString) {
   const dailyEntries = state.entries
