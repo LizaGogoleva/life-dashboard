@@ -180,14 +180,10 @@ function renderHome() {
   const currentMonth = calendarDate.getMonth();
   const currentYear = calendarDate.getFullYear();
 
-  const monthEntries = state.entries.filter(entry => {
-    const date = new Date(entry.date + "T12:00:00");
-
-    return (
-      date.getMonth() === currentMonth &&
-      date.getFullYear() === currentYear
-    );
-  });
+const monthEntries = getEventsForMonth(
+  currentYear,
+  currentMonth
+);
 
   const monthlyRuns = monthEntries.filter(entry =>
     entry.type === "fitness" &&

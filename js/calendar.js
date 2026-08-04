@@ -77,9 +77,7 @@ return `
 function calendarIconsForDate(dateString) {
   const icons = [];
 
-  const dailyEntries = state.entries.filter(
-    entry => entry.date === dateString
-  );
+const dailyEntries = getEventsForDay(dateString);
 
   dailyEntries.forEach(entry => {
     if (entry.type === "fitness") {
@@ -142,10 +140,7 @@ function goToCurrentMonth() {
   renderHome();
 }
 function openDay(dateString) {
-  const dailyEntries = state.entries
-    .filter(entry => entry.date === dateString)
-    .sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
-
+ const dailyEntries = getEventsForDay(dateString);
   const completedChores = state.chores.filter(chore => {
     return (
       chore.done &&
