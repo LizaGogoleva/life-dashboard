@@ -11,8 +11,10 @@
 <header><div><h1>My Life Dashboard</h1><div class="sub">Progress, habits and little things that need doing.</div></div>
 <div class="toolbar"><button class="alt" onclick="exportData()">Export backup</button><button class="alt" onclick="importFile.click()">Import backup</button><input hidden id="importFile" type="file" accept=".json" onchange="importData(event)"></div></header>
 <div class="tabs">
-<button class="tab active" data-view="dashboard">Dashboard</button><button class="tab" data-view="fitness">Fitness</button><button class="tab" data-view="reading">Reading</button><button class="tab" data-view="italian">Italian</button><button class="tab" data-view="chores">Chores</button><button class="tab" data-view="calendar">Calendar</button>
-</div><main id="content"></main></div>
+  <button class="tab active" data-view="dashboard">Overview</button>
+  <button class="tab" data-view="calendar">Calendar</button>
+</div>
+<main id="content"></main></div>
 <script>
 const KEY="lifeDashboardV1";let state=load(),view="dashboard";
 let calendarDate = new Date();
