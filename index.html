@@ -459,21 +459,157 @@ function closeDay(event) {
 
 function addFromCalendar(dateString, type) {
   closeDay();
-
-  view = type;
-
-  document.querySelectorAll(".tab").forEach(tab => {
-    tab.classList.toggle("active", tab.dataset.view === type);
-  });
-
-  render();
-
-  const dateInput = document.getElementById("date");
-
-  if (dateInput) {
-    dateInput.value = dateString;
-  }
+  openNewEntryEditor(dateString, type);
 }
+
+function openNewEntryEditor(dateString, type) {
+  let title = "Add event";
+  let fields = "";
+
+  if (type === "fitness") {
+    title = "Add workout";
+
+    fields = `
+      <div>
+        <label>Activity</label>
+        <select id="newActivity">
+          <option>Run</option>
+          <option>Gym</option>
+          <option>Walk</option>
+          <option>Hike</option>
+          <option>Cycling</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Duration, minutes</label>
+        <input id="newDuration" type="number" min="0">
+      </div>
+
+      <div>
+        <label>Distance, km</label>
+        <input id="newDistance" type="number" min="0" step="0.1">
+      </div>
+    `;
+  }
+
+  if (type === "reading") {
+    title = "Add reading";
+
+    fields = `
+      <div class="full">
+        <label>Book</label>
+        <input id="newBook">
+      </div>
+
+      <div>
+        <label>Pages</label>
+        <input id="newPages" type="number" min="0">
+      </div>
+
+      <div>
+        <label>Minutes</label>
+        <input id="newMinutes" type="number" min="0">
+      </div>
+    `;
+  }
+
+  if (type === "italian") {
+    title = "Add Italian";
+
+    fields = `
+      <div>
+        <label>Practice type</label>
+        <select id="newPractice">
+          <option>Vocabulary</option>
+          <option>Grammar</option>
+          <option>Listening</option>
+          <option>Speaking</option>
+          <option>Reading</option>
+          <option>Mixed</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Minutes</label>
+        <input id="newMinutes" type="number" min="0">
+      </div>
+
+      <div>
+        <label>New words</label>
+        <input id="newWords" type="number" min="0">
+      </div>
+    `;
+  }
+
+  document.getElementById("editorModal").innerHTML = `
+    <div class="editor-backdrop" onclick="closeEditor(event)">
+      <div class="editor-panel" onclick="event.stopPropagation()">
+        <div class="editor-header">
+          <div>
+            <div class="small">${dateString}</div>
+            <h2>${title}</h2>
+          </div>
+
+          <button class="alt" onclick="closeEditor()">✕</button>
+        </div>
+
+        <div class="form">
+          ${fields}
+
+          <div class="full">
+            <label>Notes</label>
+            <textarea id="newNotes"></textarea>
+          </div>
+        </div>
+
+        <div class="editor-actions">
+          <button class="alt" onclick="closeEditor()">Cancel</button>
+
+          <button onclick="saveNewEntry('${dateString}', '${type}')">
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function saveNewEntry(dateString, type) {
+  const entry = {
+    id: crypto.randomUUID(),
+    type,
+    date: dateString,
+    notes: document.getElementById("newNotes").value.trim(),
+    createdAt: new Date().toISOString()
+  };
+
+  if (type === "fitness") {
+    entry.activity = document.getElementById("newActivity").value;
+    entry.duration = document.getElementById("newDuration").value;
+    entry.distance = document.getElementById("newDistance").value;
+  }
+
+  if (type === "reading") {
+    entry.book = document.getElementById("newBook").value.trim();
+    entry.pages = document.getElementById("newPages").value;
+    entry.minutes = document.getElementById("newMinutes").value;
+  }
+
+  if (type === "italian") {
+    entry.practice = document.getElementById("newPractice").value;
+    entry.minutes = document.getElementById("newMinutes").value;
+    entry.words = document.getElementById("newWords").value;
+  }
+
+  state.entries.push(entry);
+
+  save();
+  closeEditor();
+  renderHome();
+  openDay(dateString);
+}
+
 function dashboard(){
 let open=state.chores.filter(c=>!c.done).length;
 content.innerHTML=`<section class="grid stats">${stat("Logged today",state.entries.filter(e=>e.date===iso()).length)}${stat("Open chores",open)}${stat("Best streak",Math.max(0,...["fitness","reading","italian"].map(longest))+" days")}${stat("Active days",new Set(state.entries.map(e=>e.date)).size)}</section><br>
