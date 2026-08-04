@@ -304,11 +304,10 @@ function renderHome() {
   ).length;
 
 content.innerHTML = `
-  <section class="grid stats">
+  <section class="grid stats home-stats">
     ${stat("Run this month", monthlyRunDistance.toFixed(1) + " km")}
     ${stat("Gym sessions", monthlyGymSessions)}
     ${stat("Active days", monthlyActiveDays)}
-    ${stat("Open chores", openChores)}
   </section>
 
   <div style="height: 18px"></div>
