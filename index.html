@@ -11,9 +11,13 @@
 <header><div><h1>My Life Dashboard</h1><div class="sub">Progress, habits and little things that need doing.</div></div>
 <div class="toolbar"><button class="alt" onclick="exportData()">Export backup</button><button class="alt" onclick="importFile.click()">Import backup</button><input hidden id="importFile" type="file" accept=".json" onchange="importData(event)"></div></header>
 <main id="content"></main>
-<main id="content"></main></div>
+</div>
 <script>
-const KEY="lifeDashboardV1";let state=load(),view="dashboard";
+const KEY = "lifeDashboardV1";
+const content = document.getElementById("content");
+
+let state = load();
+let view = "dashboard";
 let calendarDate = new Date();
 function fresh(){return{entries:[],chores:[],goals:{fitness:3,reading:5,italian:5}}}
 function load(){try{return{...fresh(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return fresh()}}
